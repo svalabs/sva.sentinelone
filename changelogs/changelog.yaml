@@ -317,3 +317,17 @@ releases:
         name: custom_rules
         namespace: ''
     release_date: '2026-11-05'
+  2.4.1:
+    changes:
+      bugfixes:
+        - config_overrides - Fixes module failures when updating existing overrides
+          by removing unnecessary metadata from the request.
+        - config_overrides - Include the attempted request body in creation errors
+          to aid recovery after a failed recreation.
+        - modules - Report API connection failures as errors and include request context
+          when the API returns invalid JSON.
+      release_summary: Fixes config_overrides update failures and improves error reporting for
+        config_overrides and modules.
+    fragments:
+      - v2.4.1.yml
+    release_date: '2026-12-17'

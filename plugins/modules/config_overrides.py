@@ -173,6 +173,7 @@ from ansible.module_utils.basic import AnsibleModule, missing_required_lib
 from ansible_collections.sva.sentinelone.plugins.module_utils.sentinelone.sentinelone_base import SentineloneBase, lib_imp_errors
 from ansible.module_utils.six.moves.urllib.parse import quote_plus
 import copy
+import json
 
 
 class SentineloneConfigOverrides(SentineloneBase):
@@ -325,7 +326,7 @@ class SentineloneConfigOverrides(SentineloneBase):
 
         return response
 
-    def create_config_override(self, create_body: dict, module: AnsibleModule):
+    def create_config_override(self, create_body: dict, module: AnsibleModule, replacing: bool = False):
         """
         API call to create the config override
 
@@ -333,17 +334,21 @@ class SentineloneConfigOverrides(SentineloneBase):
         :type create_body: dict
         :param module: Ansible module for error handling
         :type module: AnsibleModule
+        :param replacing: Whether an existing override has already been deleted
+        :type replacing: bool
         :return: API response
         :rtype: dict
         """
 
         api_url = self.api_endpoint_config_overrides
         error_msg = "Failed to create config override."
+        if replacing:
+            error_msg += " The previous config override was deleted; verify whether a replacement exists."
+        error_msg += f" Attempted request body: {json.dumps(create_body)}."
         response = self.api_call(module, api_url, "POST", body=create_body, error_msg=error_msg)
 
         if not response['data']:
-            module.fail_json(msg=("Error in create_config_override: config override should have been created via API "
-                                  "but API result was empty"))
+            module.fail_json(msg=f"{error_msg} API result was empty.")
 
         return response
 
@@ -391,11 +396,13 @@ class SentineloneConfigOverrides(SentineloneBase):
         :type module: AnsibleModule
         """
 
+        fields = ('config', 'description', 'osType', 'name', 'versionOption', 'agentVersion', 'scope')
+        create_data = {key: new_config_override_obj[key] for key in fields if key in new_config_override_obj}
+        scope_key = 'group' if self.group_id else 'site'
+        create_data[scope_key] = {'id': new_config_override_obj[scope_key]['id']}
+        create_body = {'data': create_data}
         self.delete_config_override(current_config_override_id, module)
-        # Use new_config_override_obj as body for the create request. But we have to remove 'id' first
-        new_config_override_obj.pop('id', None)
-        create_body = {'data': new_config_override_obj}
-        self.create_config_override(create_body, module)
+        self.create_config_override(create_body, module, replacing=bool(current_config_override_id))
 
 
 def run_module():

@@ -8,5 +8,6 @@ dependencies = [
     "argcomplete",
     "deepdiff>=5.6.0",
     "molecule-plugins[vagrant]",
+    "pylint>=4.2.0",
     "pywinrm[credssp]",
 ]
