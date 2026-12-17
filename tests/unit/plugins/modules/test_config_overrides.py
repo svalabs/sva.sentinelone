@@ -132,7 +132,7 @@ def test_recreate_preserves_settings_without_response_metadata(api, run_module, 
         del expected_config["nested"]["remove"]
 
     assert run_module(**params)["changed"]
-    assert [method for method, _ in api.writes] == ["POST", "DELETE", "POST"]
+    assert [call[0] for call in api.writes] == ["POST", "DELETE", "POST"]
     initial_data["config"] = expected_config
     assert api.writes[-1][1] == {"data": initial_data}
     assert not run_module(**params)["changed"]
@@ -157,7 +157,7 @@ def test_failed_recreation_reports_error_after_delete(api, run_module):
     assert json.dumps(api.writes[-1][1]) in message
     assert api.writes[-1][1]["data"]["config"] == {"powershellProtection": True, "preserved": True}
     assert api.override is None
-    assert [method for method, _ in api.writes] == ["POST", "DELETE", "POST"]
+    assert [call[0] for call in api.writes] == ["POST", "DELETE", "POST"]
 
 
 @pytest.mark.parametrize("failure_type", ["http", "invalid_json", "timeout", "empty_data"])
@@ -167,7 +167,7 @@ def test_creation_errors_include_attempted_body(monkeypatch, failure_type):
     override.api_endpoint_config_overrides = "https://example.sentinelone.net/web/api/v2.1/config-override"
     override.token = "secret-token"
     monkeypatch.setattr(config_overrides.SentineloneConfigOverrides, "api_call", sentinelone_base.SentineloneBase.api_call)
-    monkeypatch.setattr(sentinelone_base.time, "sleep", lambda _: None)
+    monkeypatch.setattr(sentinelone_base.time, "sleep", lambda seconds: None)
 
     def fetch_url(module, url, **kwargs):
         assert json.loads(kwargs["data"]) == create_body
