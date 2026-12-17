@@ -326,8 +326,8 @@ releases:
           to aid recovery after a failed recreation.
         - modules - Report API connection failures as errors and include request context
           when the API returns invalid JSON.
-      release_summary: Fixes module failures and improves error reporting for config_overrides
-        and modules.
+      release_summary: Fixes config_overrides update failures and improves error reporting for
+        config_overrides and modules.
     fragments:
       - v2.4.1.yml
     release_date: '2026-12-17'

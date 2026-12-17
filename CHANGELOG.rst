@@ -10,7 +10,7 @@ v2.4.1
 Release Summary
 ---------------
 
-Fixes module failures and improves error reporting for config_overrides and modules.
+Fixes config_overrides update failures and improves error reporting for config_overrides and modules.
 
 Bugfixes
 --------
