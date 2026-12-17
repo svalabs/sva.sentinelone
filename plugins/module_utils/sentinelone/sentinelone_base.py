@@ -155,7 +155,7 @@ class SentineloneBase:
                     status_code = response_info['status']
                     if status_code == -1:
                         # If the request runtime exceeds the timout
-                        module.exit_json(msg=f"{error_msg} Error: {response_info['msg']} after {request_timeout}s.")
+                        module.fail_json(msg=f"{error_msg} Error: {response_info['msg']} after {request_timeout}s.")
                     elif status_code >= 400:
                         response_unparsed = response_info['body'].decode('utf-8')
                         response = json.loads(response_unparsed)
@@ -172,7 +172,7 @@ class SentineloneBase:
 
                 time.sleep(retry_pause)
         except json.decoder.JSONDecodeError as err:
-            module.fail_json(msg=f"API response is no valid JSON. Error: {str(err)}")
+            module.fail_json(msg=f"{error_msg} API response is no valid JSON. Error: {str(err)}")
         except urllib_error.HTTPError as err:
             module.fail_json(
                 msg=f"{error_msg} Status code: {err.code} {err.reason}. Error: {response_unparsed}")

@@ -329,6 +329,35 @@
             fail_msg: "Verification failed. config override was not created sucessfully.
               Either config override does not exist or one of the parameters were not set correctly"
 
+        - name: "Verify: Get updated group config override from API"
+          ansible.builtin.uri:
+            url: >-
+              {{ console_url }}/web/api/v2.1/config-override?name__like={{ '[Converge] Group config override' | urlencode
+              }}&groupIds={{ (get_groups_result.json.data | selectattr('name', 'equalto', 'Testgroup1')
+              | selectattr('type', 'equalto', 'static') | list | first).id }}
+            method: GET
+            return_content: true
+            headers:
+              Accept: application/json
+              Authorization: "APIToken {{ api_token }}"
+            validate_certs: true
+            status_code: 200
+          register: get_group_config_override_result
+          no_log: "{{ hide_sensitive | default(true) }}"
+          until: get_group_config_override_result.status == 200
+          retries: 3
+          delay: 20
+
+        - name: "Verify: Group config override was updated"
+          ansible.builtin.assert:
+            that:
+              - get_group_config_override_result.json.data | length == 1
+              - get_group_config_override_result.json.data[0].name == "[Converge] Group config override"
+              - get_group_config_override_result.json.data[0].description == "[Converge] Updated group config override"
+              - get_group_config_override_result.json.data[0].osType == "windows"
+              - get_group_config_override_result.json.data[0].config.powershellProtection == false
+            fail_msg: "The prepared group config override was not updated. Run prepare and converge and check the API response."
+
 
         - name: "Verify: Get group policy from API"
           ansible.builtin.uri:

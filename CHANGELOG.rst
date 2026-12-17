@@ -4,6 +4,21 @@ Sva.Sentinelone Release Notes
 
 .. contents:: Topics
 
+v2.4.1
+======
+
+Release Summary
+---------------
+
+Fixes module failures and improves error reporting for config_overrides and modules.
+
+Bugfixes
+--------
+
+- config_overrides - Fixes module failures when updating existing overrides by removing unnecessary metadata from the request.
+- config_overrides - Include the attempted request body in creation errors to aid recovery after a failed recreation.
+- modules - Report API connection failures as errors and include request context when the API returns invalid JSON.
+
 v2.4.0
 ======
 

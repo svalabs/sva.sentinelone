@@ -14,13 +14,13 @@
       changed_when: true
       become: true
 
-    - name: "Prepare: Custom rule lifecycle fixtures"
+    - name: "Prepare: Module lifecycle fixtures"
       when: lookup('ansible.builtin.env', 'MOLECULE_SCENARIO_NAME') != 'no-api-access'
       delegate_to: localhost
       run_once: true
       no_log: "{{ hide_sensitive | default(true) }}"
       block:
-        - name: "Prepare: Create the test site for custom rule fixtures"
+        - name: "Prepare: Create the test site for module fixtures"
           sva.sentinelone.sites:
             console_url: "{{ console_url }}"
             token: "{{ api_token }}"
@@ -28,6 +28,26 @@
             license_type: "{{ license_type }}"
             total_agents: "{{ total_agents }}"
             site_type: "{{ site_type }}"
+
+        - name: "Prepare: Create the group for the config override update"
+          sva.sentinelone.groups:
+            console_url: "{{ console_url }}"
+            token: "{{ api_token }}"
+            site_name: "{{ site }}"
+            name:
+              - Testgroup1
+
+        - name: "Prepare: Create the config override to update"
+          sva.sentinelone.config_overrides:
+            console_url: "{{ console_url }}"
+            token: "{{ api_token }}"
+            site_name: "{{ site }}"
+            group: Testgroup1
+            name: "[Converge] Group config override"
+            description: "[Prepare] Group config override"
+            os_type: windows
+            config_override:
+              powershellProtection: true
 
         - name: "Prepare: Create custom rules for update and deletion"
           sva.sentinelone.custom_rules:

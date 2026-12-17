@@ -151,6 +151,25 @@
     config_override:
       powershellProtection: false
 
+- name: "Converge: Update the prepared group config override"
+  sva.sentinelone.config_overrides:
+    console_url: "{{ console_url }}"
+    token: "{{ api_token }}"
+    site_name: "{{ site }}"
+    group: Testgroup1
+    description: "[Converge] Updated group config override"
+    name: "[Converge] Group config override"
+    os_type: windows
+    config_override:
+      powershellProtection: false
+  register: group_config_override_update
+
+- name: "Converge: Confirm the group config override was not newly created"
+  ansible.builtin.assert:
+    that:
+      - not group_config_override_update.changed or group_config_override_update.original_message.changes is mapping
+    fail_msg: "The prepared group config override was not found. Run the prepare step before converge."
+
 - name: "Converge: Update group policy"
   sva.sentinelone.policies:
     console_url: "{{ console_url }}"
